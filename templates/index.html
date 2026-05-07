@@ -89,7 +89,6 @@
 
                 <!-- Analysis Grid -->
                 <div class="tech-grid">
-                    <!-- Before Analysis -->
                     <div class="card tech-panel">
                         <h4><i class="fas fa-history"></i> Before Compression</h4>
                         <div class="info-item"><span class="label">File Name</span><span class="value" id="info-name">-</span></div>
@@ -100,7 +99,6 @@
                         <div class="info-item"><span class="label">Storage Usage</span><span class="value" style="color: var(--accent-error);">High</span></div>
                     </div>
 
-                    <!-- After Analysis -->
                     <div class="card tech-panel">
                         <h4><i class="fas fa-check-circle"></i> After Compression</h4>
                         <div class="info-item"><span class="label">New Size</span><span class="value" id="info-new-size">-</span></div>
@@ -112,7 +110,7 @@
                     </div>
                 </div>
 
-                <!-- Comparison Table Card -->
+                <!-- Comparison Table -->
                 <div class="card">
                     <h3><i class="fas fa-table"></i> Technical Parameter Comparison</h3>
                     <table class="comparison-table">
@@ -124,45 +122,18 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td class="param-label">File Size</td>
-                                <td id="table-size-orig">-</td>
-                                <td id="table-size-new">-</td>
-                            </tr>
-                            <tr>
-                                <td class="param-label">Resolution</td>
-                                <td id="table-res-orig">-</td>
-                                <td id="table-res-new">-</td>
-                            </tr>
-                            <tr>
-                                <td class="param-label">Color Space</td>
-                                <td>RGB / BGR</td>
-                                <td>YCrCb (Separated)</td>
-                            </tr>
-                            <tr>
-                                <td class="param-label">Storage Efficiency</td>
-                                <td>Standard</td>
-                                <td style="color: var(--accent-success);">Highly Efficient</td>
-                            </tr>
-                            <tr>
-                                <td class="param-label">Compression Type</td>
-                                <td>None</td>
-                                <td>Chroma Subsampling</td>
-                            </tr>
-                            <tr>
-                                <td class="param-label">Luminance (Y)</td>
-                                <td>100% Data</td>
-                                <td>100% Maintained</td>
-                            </tr>
+                            <tr><td class="param-label">File Size</td><td id="table-size-orig">-</td><td id="table-size-new">-</td></tr>
+                            <tr><td class="param-label">Resolution</td><td id="table-res-orig">-</td><td id="table-res-new">-</td></tr>
+                            <tr><td class="param-label">Color Space</td><td>RGB / BGR</td><td>YCrCb (Separated)</td></tr>
+                            <tr><td class="param-label">Storage Efficiency</td><td>Standard</td><td style="color: var(--accent-success);">Highly Efficient</td></tr>
+                            <tr><td class="param-label">Compression Type</td><td>None</td><td>Chroma Subsampling</td></tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- Narrative Analysis -->
+                <!-- Narrative -->
                 <div class="narrative-card">
-                    <p id="narrative-text">
-                        Awaiting compression results for narrative generation...
-                    </p>
+                    <p id="narrative-text">Awaiting compression results for narrative generation...</p>
                 </div>
 
                 <!-- Action Section -->
@@ -170,17 +141,14 @@
                     <a id="download-btn" class="btn btn-success" href="#" download>
                         <i class="fas fa-download"></i> Download Result
                     </a>
-                    <button class="btn btn-primary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="width: auto;">
-                        <i class="fas fa-arrow-up"></i> New Compression
-                    </button>
                 </div>
             </div>
 
-            <!-- Theoretical Info Footer -->
+            <!-- Academic Note -->
             <div class="card" style="opacity: 0.9;">
                 <h4 style="margin-bottom: 10px;"><i class="fas fa-graduation-cap"></i> Academic Note</h4>
                 <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
-                    Sebelum kompresi, semua data warna disimpan secara penuh (RGB). Setelah melalui proses kompresi, sebagian data <strong>chroma (warna)</strong> dikurangi melalui subsampling 4:2:0, namun data <strong>luminance (kecerahan)</strong> tetap dipertahankan 100% agar mata manusia tetap melihat gambar sebagai objek yang jelas dan tajam.
+                    Sebelum kompresi, semua data warna disimpan secara penuh (RGB). Setelah melalui proses kompresi, sebagian data <strong>chroma (warna)</strong> dikurangi melalui subsampling 4:2:0, namun data <strong>luminance (kecerahan)</strong> tetap dipertahankan 100%.
                 </p>
             </div>
         </div>
@@ -232,46 +200,38 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    // Images
                     document.getElementById('original-preview').src = data.original_url;
                     document.getElementById('compressed-preview').src = data.compressed_url;
-                    
-                    // Stats & Ratio
                     document.getElementById('saving-val').textContent = `${data.stats.reduction}%`;
                     document.getElementById('ratio-fill').style.width = `${data.stats.reduction}%`;
 
-                    // Before Card
                     document.getElementById('info-name').textContent = data.orig_name;
                     document.getElementById('info-res').textContent = data.analysis.resolution;
                     document.getElementById('info-format').textContent = data.analysis.format;
                     document.getElementById('info-size').textContent = `${data.stats.original_size} KB`;
 
-                    // After Card
                     document.getElementById('info-new-size').textContent = `${data.stats.compressed_size} KB`;
                     document.getElementById('info-ratio').textContent = `${data.stats.reduction}%`;
                     document.getElementById('info-quality').textContent = `${data.stats.quality}/100`;
                     document.getElementById('info-diff').textContent = data.stats.visual_diff;
                     document.getElementById('info-status').textContent = data.stats.storage_status;
 
-                    // Comparison Table
                     document.getElementById('table-size-orig').textContent = `${data.stats.original_size} KB`;
                     document.getElementById('table-size-new').textContent = `${data.stats.compressed_size} KB`;
                     document.getElementById('table-res-orig').textContent = data.analysis.resolution;
                     document.getElementById('table-res-new').textContent = data.analysis.resolution;
 
-                    // Narrative Generation
-                    const narrative = `“Setelah dilakukan kompresi menggunakan metode chroma subsampling 4:2:0 dengan target kualitas ${data.stats.quality}%, ukuran file berhasil dikurangi sebesar ${data.stats.reduction}% dari ${data.stats.original_size} KB menjadi ${data.stats.compressed_size} KB. Perubahan kualitas visual diidentifikasi sebagai '${data.stats.visual_diff}' dan masih sangat nyaman dilihat oleh mata manusia karena komponen luminance tetap dipertahankan sepenuhnya.”`;
+                    const narrative = `“Setelah dilakukan kompresi menggunakan metode chroma subsampling 4:2:0 dengan target kualitas ${data.stats.quality}%, ukuran file berhasil dikurangi sebesar ${data.stats.reduction}%.”`;
                     document.getElementById('narrative-text').textContent = narrative;
 
                     document.getElementById('download-btn').href = `/download/${data.filename}`;
-                    
                     resultSection.style.display = 'block';
                     resultSection.scrollIntoView({ behavior: 'smooth' });
                 } else {
                     showError(data.error);
                 }
             } catch (error) {
-                showError("Connection error.");
+                showError("Terjadi kesalahan koneksi.");
             } finally {
                 loadingBar.style.display = 'none';
                 compressBtn.disabled = false;

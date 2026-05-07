@@ -1,76 +1,68 @@
-# SqueezeImg - Advanced Image Compression Dashboard
+# SqueezeImg - Professional Image Compression Dashboard
 
-SqueezeImg adalah aplikasi berbasis web yang dirancang untuk melakukan kompresi gambar menggunakan teknik **Chroma Subsampling 4:2:0** pada ruang warna **YCrCb**. Aplikasi ini sangat cocok untuk kebutuhan akademik, demonstrasi pemrosesan citra, atau penggunaan sehari-hari untuk mengoptimalkan penyimpanan gambar tanpa banyak kehilangan kualitas visual.
+SqueezeImg adalah aplikasi web berbasis Python (Flask) dan OpenCV yang mengimplementasikan teknik **Chroma Subsampling 4:2:0** untuk optimasi penyimpanan gambar. Proyek ini siap di-*deploy* ke layanan seperti Render.
 
 ## 🚀 Features
 
-*   **Smart Compression**: Menggunakan metode Chroma Subsampling 4:2:0 (OpenCV).
-*   **Detailed Analytics**: Analisis mendalam sebelum dan sesudah kompresi.
-*   **Comparison Dashboard**: Perbandingan visual *side-by-side* dengan fitur hover-to-zoom.
-*   **Automatic Narrative**: Penjelasan naratif otomatis berdasarkan efisiensi hasil kompresi.
-*   **Technical Info**: Data resolusi channel Y, Cr, dan Cb secara transparan.
-*   **Fast Download**: Hasil kompresi valid (.jpg) dan dapat langsung diunduh.
+*   **Chroma Subsampling (4:2:0)**: Optimasi cerdas dengan meminimalkan data warna tanpa merusak detail pencahayaan.
+*   **Deep Analysis Dashboard**: Perbandingan teknis ukuran file, rasio kompresi, dan metadata.
+*   **Visual Comparison**: Preview *Before vs After* dengan fitur *hover-to-zoom*.
+*   **Automatic Analysis**: Narasi otomatis berdasarkan hasil efisiensi kompresi.
+*   **Deployment Ready**: Kompatibel dengan Render, Gunicorn, dan Linux environment.
 
 ## 🛠️ Technologies Used
 
-*   **Backend**: Python, Flask
-*   **Image Processing**: OpenCV (Open Source Computer Vision Library), NumPy
-*   **Frontend**: HTML5, CSS3 (Vanilla), JavaScript (ES6+)
-*   **Iconography**: FontAwesome
+*   **Backend**: Flask, OpenCV (Headless), NumPy
+*   **Production Server**: Gunicorn
+*   **Frontend**: HTML5, CSS3, JavaScript
 
 ## 📂 Project Structure
 
 ```text
-image-compression-app/
-│
-├── app.py              # Logika utama Flask & Algoritma Kompresi
-├── requirements.txt    # Daftar dependensi library Python
-├── README.md           # Dokumentasi proyek
-├── .gitignore          # Konfigurasi file yang diabaikan Git
-│
-├── templates/          # Folder untuk file HTML
-│   └── index.html      # UI Dashboard utama
-│
-├── static/             # Folder untuk aset statis
-│   ├── style.css       # Desain UI (Modern Glassmorphism)
-│   └── assets/         # Folder untuk icon/image pendukung
-│
-├── uploads/            # Folder penyimpanan file asli (Dibuat otomatis)
-└── compressed/         # Folder penyimpanan hasil kompresi (Dibuat otomatis)
+KompresiPython/
+├── app.py              # Konfigurasi Flask (Production Ready)
+├── requirements.txt    # Dependensi (Termasuk Gunicorn & OpenCV-Headless)
+├── runtime.txt         # Versi Python (3.11.9)
+├── .gitignore          # Pengaturan Git (Ignore uploads/cache)
+├── README.md           # Dokumentasi & Panduan Deployment
+├── templates/          # UI HTML
+└── static/             # CSS & Assets
 ```
 
-## ⚙️ Installation & Running
+## ⚙️ Local Installation
 
-1. **Clone the repository** (atau download zip):
-   ```bash
-   git clone https://github.com/username/image-compression-app.git
-   cd image-compression-app
-   ```
+1.  **Clone the repository**:
+    ```bash
+    git clone <your-repo-link>
+    cd KompresiPython
+    ```
+2.  **Install requirements**:
+    ```bash
+    pip install -r requirements.txt
+    ```
+3.  **Run locally**:
+    ```bash
+    python app.py
+    ```
 
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## 🌐 Deploy on Render
 
-3. **Run the application**:
-   ```bash
-   python app.py
-   ```
+Aplikasi ini dirancang untuk kemudahan deployment di [Render](https://render.com/).
 
-4. **Access in browser**:
-   Buka `http://127.0.0.1:5000` di browser Anda.
+1.  **GitHub**: Push seluruh folder `KompresiPython` ke repository GitHub Anda.
+2.  **Render Dashboard**:
+    - Pilih **New > Web Service**.
+    - Hubungkan repository GitHub Anda.
+    - Gunakan pengaturan berikut:
+        - **Runtime**: `Python 3`
+        - **Build Command**: `pip install -r requirements.txt`
+        - **Start Command**: `gunicorn app:app`
+3.  **Environment Variables**:
+    - Tambahkan `PORT` (Opsional, Render akan mengaturnya secara otomatis).
 
-## 💡 How It Works (Chroma Subsampling)
+## 💡 Subsampling Theory
 
-Metode subsampling bekerja dengan memisahkan gambar menjadi komponen **Luminance (Y)** dan **Chrominance (Cr & Cb)**. 
-1. Manusia lebih peka terhadap detail kecerahan daripada detail warna.
-2. Aplikasi ini mengurangi resolusi channel warna (Cr dan Cb) menjadi 50% dari ukuran aslinya (4:2:0).
-3. Hasilnya adalah pengurangan ukuran file yang signifikan (30% - 80%) dengan kualitas visual yang tetap terjaga di mata manusia.
-
-## 📸 Screenshots
-
-![Dashboard Overview](https://via.placeholder.com/800x450.png?text=Dashboard+Overview+Placeholder)
-*Tampilan Utama SqueezeImg Dashboard*
+Dalam ruang warna **YCrCb**, mata manusia jauh lebih peka terhadap **Luminance (Y)** daripada **Chrominance (Cr/Cb)**. Aplikasi ini membuang sebagian data warna dengan subsampling 4:2:0, menghasilkan file yang jauh lebih ringan namun tetap terlihat tajam.
 
 ---
-Dibuat dengan ❤️ untuk komunitas pengolahan citra digital.
+Dibuat untuk keperluan akademik dan pengolahan citra digital.
