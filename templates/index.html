@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SqueezeImg | Professional Image Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SqueezeImg</h1>
+            <p>Comprehensive Compression Analysis & Academic Evaluation</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Upload Card -->
+            <div class="card">
+                <div class="upload-section">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p id="file-name-display">Drag & drop image or click to browse</p>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Supports JPG, JPEG, PNG (Max 16MB)</span>
+                        <input type="file" id="file-input" accept="image/jpeg, image/png, image/jpg">
+                    </div>
+
+                    <div class="controls">
+                        <div class="control-group">
+                            <label for="quality-slider">JPEG Quality: <span id="quality-val">80</span>%</label>
+                            <input type="range" id="quality-slider" min="1" max="100" value="80">
+                        </div>
+                        <div class="control-group">
+                            <button class="btn btn-primary" id="compress-btn" disabled>
+                                <i class="fas fa-search-plus"></i> Compress & Analyze
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="loading" id="loading-bar">
+                        <div class="loading-bar"></div>
+                    </div>
+                    <div id="error-message"></div>
+                </div>
+            </div>
+
+            <!-- Analysis Dashboard Section -->
+            <div id="result-section" style="display: none;">
+                
+                <!-- Main Comparison -->
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3><i class="fas fa-images"></i> Visual Analysis (Hover to Zoom)</h3>
+                        <div id="badges-container">
+                            <span class="badge badge-success">Storage Optimized</span>
+                            <span class="badge badge-info">Chroma 4:2:0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison">
+                        <div class="img-container">
+                            <h3>Original Image</h3>
+                            <div class="preview-box">
+                                <img id="original-preview" src="" alt="Original">
+                            </div>
+                            <div class="ratio-container">
+                                <div class="ratio-header">
+                                    <span>Original Density</span>
+                                    <span>100%</span>
+                                </div>
+                                <div class="ratio-bar-bg"><div class="ratio-bar-fill" style="width: 100%;"></div></div>
+                            </div>
+                        </div>
+                        <div class="img-container">
+                            <h3>Compressed Output</h3>
+                            <div class="preview-box">
+                                <img id="compressed-preview" src="" alt="Compressed">
+                            </div>
+                            <div class="ratio-container">
+                                <div class="ratio-header">
+                                    <span>Storage Saving</span>
+                                    <span id="saving-val">0%</span>
+                                </div>
+                                <div class="ratio-bar-bg"><div class="ratio-bar-fill" id="ratio-fill"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Grid -->
+                <div class="tech-grid">
+                    <!-- Before Analysis -->
+                    <div class="card tech-panel">
+                        <h4><i class="fas fa-history"></i> Before Compression</h4>
+                        <div class="info-item"><span class="label">File Name</span><span class="value" id="info-name">-</span></div>
+                        <div class="info-item"><span class="label">Resolution</span><span class="value" id="info-res">-</span></div>
+                        <div class="info-item"><span class="label">Format</span><span class="value" id="info-format">-</span></div>
+                        <div class="info-item"><span class="label">Size</span><span class="value" id="info-size">-</span></div>
+                        <div class="info-item"><span class="label">Visual Quality</span><span class="value">Original</span></div>
+                        <div class="info-item"><span class="label">Storage Usage</span><span class="value" style="color: var(--accent-error);">High</span></div>
+                    </div>
+
+                    <!-- After Analysis -->
+                    <div class="card tech-panel">
+                        <h4><i class="fas fa-check-circle"></i> After Compression</h4>
+                        <div class="info-item"><span class="label">New Size</span><span class="value" id="info-new-size">-</span></div>
+                        <div class="info-item"><span class="label">Compression Ratio</span><span class="value" id="info-ratio">-</span></div>
+                        <div class="info-item"><span class="label">JPEG Quality</span><span class="value" id="info-quality">-</span></div>
+                        <div class="info-item"><span class="label">Chroma Subsampling</span><span class="value">4:2:0</span></div>
+                        <div class="info-item"><span class="label">Visual Diff</span><span class="value" id="info-diff">-</span></div>
+                        <div class="info-item"><span class="label">Status</span><span class="value" id="info-status" style="color: var(--accent-success);">-</span></div>
+                    </div>
+                </div>
+
+                <!-- Comparison Table Card -->
+                <div class="card">
+                    <h3><i class="fas fa-table"></i> Technical Parameter Comparison</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Before (Raw)</th>
+                                <th>After (Optimized)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="param-label">File Size</td>
+                                <td id="table-size-orig">-</td>
+                                <td id="table-size-new">-</td>
+                            </tr>
+                            <tr>
+                                <td class="param-label">Resolution</td>
+                                <td id="table-res-orig">-</td>
+                                <td id="table-res-new">-</td>
+                            </tr>
+                            <tr>
+                                <td class="param-label">Color Space</td>
+                                <td>RGB / BGR</td>
+                                <td>YCrCb (Separated)</td>
+                            </tr>
+                            <tr>
+                                <td class="param-label">Storage Efficiency</td>
+                                <td>Standard</td>
+                                <td style="color: var(--accent-success);">Highly Efficient</td>
+                            </tr>
+                            <tr>
+                                <td class="param-label">Compression Type</td>
+                                <td>None</td>
+                                <td>Chroma Subsampling</td>
+                            </tr>
+                            <tr>
+                                <td class="param-label">Luminance (Y)</td>
+                                <td>100% Data</td>
+                                <td>100% Maintained</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Narrative Analysis -->
+                <div class="narrative-card">
+                    <p id="narrative-text">
+                        Awaiting compression results for narrative generation...
+                    </p>
+                </div>
+
+                <!-- Action Section -->
+                <div style="margin: 30px 0; text-align: center; display: flex; justify-content: center; gap: 15px;">
+                    <a id="download-btn" class="btn btn-success" href="#" download>
+                        <i class="fas fa-download"></i> Download Result
+                    </a>
+                    <button class="btn btn-primary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="width: auto;">
+                        <i class="fas fa-arrow-up"></i> New Compression
+                    </button>
+                </div>
+            </div>
+
+            <!-- Theoretical Info Footer -->
+            <div class="card" style="opacity: 0.9;">
+                <h4 style="margin-bottom: 10px;"><i class="fas fa-graduation-cap"></i> Academic Note</h4>
+                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                    Sebelum kompresi, semua data warna disimpan secara penuh (RGB). Setelah melalui proses kompresi, sebagian data <strong>chroma (warna)</strong> dikurangi melalui subsampling 4:2:0, namun data <strong>luminance (kecerahan)</strong> tetap dipertahankan 100% agar mata manusia tetap melihat gambar sebagai objek yang jelas dan tajam.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const compressBtn = document.getElementById('compress-btn');
+        const qualitySlider = document.getElementById('quality-slider');
+        const qualityVal = document.getElementById('quality-val');
+        const loadingBar = document.getElementById('loading-bar');
+        const errorMsg = document.getElementById('error-message');
+        const resultSection = document.getElementById('result-section');
+        const fileNameDisplay = document.getElementById('file-name-display');
+
+        let selectedFile = null;
+
+        qualitySlider.addEventListener('input', (e) => qualityVal.textContent = e.target.value);
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => { if (e.target.files.length > 0) handleFile(e.target.files[0]); });
+
+        function handleFile(file) {
+            const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+            if (!validTypes.includes(file.type)) { showError("Format tidak didukung!"); return; }
+            selectedFile = file;
+            fileNameDisplay.textContent = `File: ${file.name}`;
+            compressBtn.disabled = false;
+        }
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorMsg.style.display = 'block';
+            setTimeout(() => errorMsg.style.display = 'none', 5000);
+        }
+
+        compressBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+            const formData = new FormData();
+            formData.append('image', selectedFile);
+            formData.append('quality', qualitySlider.value);
+
+            compressBtn.disabled = true;
+            loadingBar.style.display = 'block';
+            resultSection.style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Images
+                    document.getElementById('original-preview').src = data.original_url;
+                    document.getElementById('compressed-preview').src = data.compressed_url;
+                    
+                    // Stats & Ratio
+                    document.getElementById('saving-val').textContent = `${data.stats.reduction}%`;
+                    document.getElementById('ratio-fill').style.width = `${data.stats.reduction}%`;
+
+                    // Before Card
+                    document.getElementById('info-name').textContent = data.orig_name;
+                    document.getElementById('info-res').textContent = data.analysis.resolution;
+                    document.getElementById('info-format').textContent = data.analysis.format;
+                    document.getElementById('info-size').textContent = `${data.stats.original_size} KB`;
+
+                    // After Card
+                    document.getElementById('info-new-size').textContent = `${data.stats.compressed_size} KB`;
+                    document.getElementById('info-ratio').textContent = `${data.stats.reduction}%`;
+                    document.getElementById('info-quality').textContent = `${data.stats.quality}/100`;
+                    document.getElementById('info-diff').textContent = data.stats.visual_diff;
+                    document.getElementById('info-status').textContent = data.stats.storage_status;
+
+                    // Comparison Table
+                    document.getElementById('table-size-orig').textContent = `${data.stats.original_size} KB`;
+                    document.getElementById('table-size-new').textContent = `${data.stats.compressed_size} KB`;
+                    document.getElementById('table-res-orig').textContent = data.analysis.resolution;
+                    document.getElementById('table-res-new').textContent = data.analysis.resolution;
+
+                    // Narrative Generation
+                    const narrative = `“Setelah dilakukan kompresi menggunakan metode chroma subsampling 4:2:0 dengan target kualitas ${data.stats.quality}%, ukuran file berhasil dikurangi sebesar ${data.stats.reduction}% dari ${data.stats.original_size} KB menjadi ${data.stats.compressed_size} KB. Perubahan kualitas visual diidentifikasi sebagai '${data.stats.visual_diff}' dan masih sangat nyaman dilihat oleh mata manusia karena komponen luminance tetap dipertahankan sepenuhnya.”`;
+                    document.getElementById('narrative-text').textContent = narrative;
+
+                    document.getElementById('download-btn').href = `/download/${data.filename}`;
+                    
+                    resultSection.style.display = 'block';
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError("Connection error.");
+            } finally {
+                loadingBar.style.display = 'none';
+                compressBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
